@@ -8,7 +8,7 @@
 - **Integrantes**:
   - `Compañero 1` — `(correo omitido)`
   - `Compañero 2` — `(correo omitido)`
-  - `[Nombre Completo 3 — pendiente por confirmar]` — `[correo3]`
+  - `Juan David Carranza Sánchez` — `(correo omitido)`
 
 ---
 
