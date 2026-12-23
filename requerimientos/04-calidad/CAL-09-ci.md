@@ -2,23 +2,23 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | ⬜ Pendiente |
+| Estado | ✅ Hecho |
 | Prioridad | SHOULD |
-| Responsable | — |
+| Responsable | Juan David Carranza |
 | Trazabilidad | ADR-009 |
 | Depende de | B-01, IMP-01 |
 
 ## Descripción
-Pipeline en cada push a `entregable-2`.
+Pipeline en cada push a `entregable-2`. Se cumplió después de la entrega (SF-04): corre en cada PR y en cada push a `main`.
 
 ## Criterios de aceptación
-- [ ] Jobs: lint, typecheck, `lint:arch`, unit, integración (servicio postgres+pgvector), BDD
-- [ ] Insignia de estado en el README
+- [x] Jobs: lint, typecheck, `lint:arch`, unit, integración (servicio postgres+pgvector), BDD
+- [x] Insignia de estado en el README
 
 ## Tareas
-- [ ] `.github/workflows/ci.yml`
+- [x] `.github/workflows/ci.yml`
 
 ## Evidencia
-- Prompt / herramienta IA:
-- Revisión humana:
-- Commits / PR:
+- Prompt / herramienta IA: Claude Code (Claude Opus 5.6), historia SF-04 de `docs/historias/tanda-01.md`. El workflow llama a `infra.yml@v1` de `ci-standard`; `typecheck` es el job `types`, `lint:arch` corre en `lint`, y unitarias, integración y BDD en `test`.
+- Revisión humana: pendiente de Juan.
+- Commits / PR: [PR 3](https://github.com/jdcarranzas/siembra-futuro/pull/3). [Run en verde](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219672046): 299 pruebas (243 + 35 + 21). [Run que frena](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219727730): un import de `infrastructure` en `domain` hace fallar `lint`.
