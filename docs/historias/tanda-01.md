@@ -1,6 +1,6 @@
 # Tanda 01 · Siembra Futuro adopta el estándar (perfil service)
 
-**Estado:** aprobada (2026-12-22), sin empezar.
+**Estado:** aprobada (2026-12-22), en curso.
 
 **Objetivo de la tanda:** al cerrarla existe `jdcarranzas/siembra-futuro`, con el historial del proyecto sin nombres de terceros, README en
 inglés, `just check`, y el `ci.yml` corto que llama a `infra.yml@v1` con `profile: service`, pasa los 10 gates, publica la imagen en GHCR y
@@ -47,20 +47,28 @@ Ya existen: `/api/v1/health`, `/api/v1/ready`, OpenAPI generado, ADR-001 a ADR-0
 construyó.
 
 **Criterios de aceptación**
-- [ ] `uv run --no-project .privado/reescribir_historial.py` termina con `0 nombres, correos o cuentas de terceros en 55 commits` e
+- [x] `uv run --no-project .privado/reescribir_historial.py` termina con `0 nombres, correos o cuentas de terceros en 55 commits` e
       `Importados 55 de 55 commits`. El guion ya se probó en una copia. Si falla, **se para y se reporta**; no se importa a mano.
-- [ ] `git log --format='%an' | sort | uniq -c` da 30 commits de `jdcarranzas`, 15 de Compañero 1 y 10 de Compañero 2.
-- [ ] `git status --ignored` muestra `.privado/` como ignorada **antes** del primer commit. Se ignora por `.git/info/exclude`: así ni siquiera
+- [x] `git log --format='%an' | sort | uniq -c` da 30 commits de `jdcarranzas`, 15 de Compañero 1 y 10 de Compañero 2.
+- [x] `git status --ignored` muestra `.privado/` como ignorada **antes** del primer commit. Se ignora por `.git/info/exclude`: así ni siquiera
       `.gitignore` la nombra.
-- [ ] El guion deja sin commit los hashes citados, actualizados al historial nuevo (11 archivos). Van en un commit propio:
+- [x] El guion deja sin commit los hashes citados, actualizados al historial nuevo (11 archivos). Van en un commit propio:
       `docs: update cited commit hashes after the history rewrite`.
-- [ ] Después, otro commit con `CLAUDE.md` y `docs/historias/`.
-- [ ] `docs/PROCEDENCIA.md`: de dónde sale (rama y commit `8cfe2be`), qué se quitó (D4), qué se reemplazó y que los hashes cambiaron. Sin
+- [x] Después, otro commit con `CLAUDE.md` y `docs/historias/`.
+- [x] `docs/PROCEDENCIA.md`: de dónde sale (rama y commit `8cfe2be`), qué se quitó (D4), qué se reemplazó y que los hashes cambiaron. Sin
       nombres, cuentas ni enlace al original.
-- [ ] `npm ci`, `npm test` y `npm run evals:mutacion` dan 243 y 36 de 36, como en la línea base.
-- [ ] `npm run evals:determinista -- --casos C-01,C-08,C-12,C-22` da FAIL, PASS, PASS y PASS, igual que el reporte versionado: prueba que
+- [x] `npm ci`, `npm test` y `npm run evals:mutacion` dan 243 y 36 de 36, como en la línea base.
+- [x] `npm run evals:determinista -- --casos C-01,C-08,C-12,C-22` da FAIL, PASS, PASS y PASS, igual que el reporte versionado: prueba que
       `commitBase` apunta bien.
-- [ ] Repo **privado** `jdcarranzas/siembra-futuro` creado con `gh`; se sube `main` y el tag `v1.0.0`, después de `--verificar`.
+- [x] Repo **privado** `jdcarranzas/siembra-futuro` creado con `gh`; se sube `main` y el tag `v1.0.0`, después de `--verificar`.
+
+**Evidencia (2026-12-22, Windows 11, Node 26.13.1, sobre `ed5c692`):**
+- Guion: `0 nombres, correos o cuentas de terceros en 55 commits` e `Importados 55 de 55 commits en main; hashes citados actualizados en 11
+  archivos`. Una segunda corrida en otra carpeta dio el mismo `HEAD` y los mismos 11 archivos.
+- Autores: 30 `jdcarranzas`, 15 Compañero 1, 10 Compañero 2. `git status --ignored` mostró `!! .privado/` antes del primer commit.
+- `npm test`: 243 en 29 archivos. `npm run evals:mutacion`: 36/36. `evals:determinista` de los cuatro casos: C-01 FAIL (mutación), C-08 PASS,
+  C-12 PASS, C-22 PASS.
+- Repo privado creado; `main` y `v1.0.0` subidos después de `--verificar` (0 nombres en 58 commits).
 
 **Fuera de alcance:** cambiar código, borrar o mover el original. **Depende de:** —.
 
