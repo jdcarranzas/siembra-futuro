@@ -21,8 +21,10 @@ Thumbs.db
 *.tmp
 *.swp
 
-# Cobertura y cachés
+# Cobertura, reportes de `just check` y cachés
 coverage/
+reports/
+metrics.extra.json
 .nyc_output/
 .cache/
 __pycache__/

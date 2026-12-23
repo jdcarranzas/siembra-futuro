@@ -58,22 +58,22 @@ Local development, configuration and the full command reference are in [`docs/RE
 
 ## How it's tested
 
-With Node 24 or later:
+One command runs everything CI checks. It needs `bash`, `git`, `docker` and [`just`](https://just.systems); Node runs in a container, so it is the
+same on Windows (Git Bash) and Linux:
 
 ```bash
-npm ci
-npm test                          # unit tests
-npm run evals:mutacion            # breaks 36 rules one at a time; the unit tests must catch each one
-docker compose up -d db --wait
-npm run test:integration          # against real PostgreSQL
-npm run test:bdd                  # Gherkin scenarios from docs/specs/features
+just check        # hygiene, format, lint, types, test, regression
 ```
+
+`just test` runs the unit, integration and BDD suites. The last two use a throwaway PostgreSQL with its own volume and no host port, so a copy of the
+app that is already running is not touched. `just regression` breaks 36 rules one at a time in a copy of the last commit; the unit tests must catch
+each one. No check calls Gemini or any other LLM.
 
 | Check | Result | Measured on |
 |---|---|---|
-| Unit tests | 243 pass | 2026-12-22, `ed5c692` |
-| Mutation testing | 36 of 36 mutants caught | 2026-12-22, `ed5c692` |
-| Integration / BDD | 35 tests / 21 scenarios | 2026-12-14, `v1.0.0` |
+| Unit tests | 243 pass; 99.66 % of lines in the domain and application layers | 2026-12-22, `just check` |
+| Mutation testing | 36 of 36 mutants caught | 2026-12-22, `just check` |
+| Integration / BDD | 35 tests / 21 scenarios | 2026-12-22, `just check` |
 | Negative security tests | 38 of 38 | 2026-12-14, `v1.0.0` |
 | Load, timeline at 50 RPS | P95 4.04 ms | 2026-12-14, `v1.0.0`, one desktop (Ryzen 9), not production |
 
