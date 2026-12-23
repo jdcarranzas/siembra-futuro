@@ -10,7 +10,7 @@ flowchart TB
     gemini["Google Gemini API<br/>[Sistema externo — opcional]<br/>Resumen en lenguaje claro y embeddings"]
 
     padre -- "Registra perfil anónimo y consulta<br/>[HTTPS, navegador]" --> siembra
-    siembra -- "Descarga datasets por lotes<br/>[HTTPS / Socrata, breaker 2000 ms]" --> icfes
+    siembra -- "Descarga datasets por lotes<br/>[HTTPS / Socrata]" --> icfes
     siembra -- "Descarga programas por lotes<br/>[HTTPS / Socrata]" --> snies
     siembra -- "Indexa textos oficiales<br/>[documentos descargados]" --> normas
     siembra -- "Envía solo fragmentos normativos públicos<br/>y el estado determinista<br/>[HTTPS, timeout 3000 ms]" --> gemini

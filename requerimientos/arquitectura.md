@@ -16,7 +16,7 @@
 | LLM (capa explicativa `RF-06`) | **Google Gemini** (familia *Flash*, el modelo exacto se fija en `GEMINI_MODEL`) vía SDK oficial `@google/genai`, temperatura 0, salida JSON validada con `zod` | ADR-005 |
 | Embeddings | Gemini embeddings (`GEMINI_EMBEDDING_MODEL`), dimensión fija **768** en `vector(768)` | ADR-005 |
 | Modo sin LLM | **Extractivo**: búsqueda de texto completo de PostgreSQL (`tsvector`, diccionario `spanish`) que devuelve el fragmento oficial y su cita literal; no necesita API key | ADR-005 |
-| Manejo de fallos | Timeouts, circuit breaker (`opossum`), snapshot local, degradación de RAG | ADR-006 |
+| Manejo de fallos | Timeouts, snapshot local, degradación de RAG. Circuit breaker (`opossum`): decidido, **no implementado** (IMP-05) | ADR-006 |
 | Datos públicos | Ingesta batch con ACL (DIVIPOLA 5 dígitos) + datos semilla versionados | ADR-007 |
 | Observabilidad | `pino` (JSON), `x-request-id`, redacción de datos del perfil, `/health` y `/ready` | ADR-008 |
 | Pruebas | Vitest, Cucumber-js sobre los `.feature` existentes, `fast-check`, k6 | ADR-009 |
@@ -50,7 +50,7 @@ flowchart LR
     NT --> DB
     AN --> DB
     AN -->|"solo fragmentos normativos\n+ resultado determinista"| GEM["Gemini API"]
-    FP -->|"batch, breaker 2000 ms"| EXT["datos.gov.co / ICFES / SNIES"]
+    FP -->|"batch (breaker planeado)"| EXT["datos.gov.co / ICFES / SNIES"]
     AN -. "SHOULD" .-> MCP["Servidores MCP\n(solo lectura)"]
 ```
 
@@ -59,7 +59,7 @@ flowchart LR
 | `perfil-familiar` | PerfilFamiliar | Validar perfil, calcular edad, normalizar DANE | No |
 | `normativa-tramites` | NormativaYTramites | Motor de los 8 `TramiteNormativo`, `LineaDeTiempo` | No |
 | `oferta-educativa` | OfertaEducativaYBecas | Colegios Saber 11, programas SNIES, `EvaluacionGratuidad` | No |
-| `fuentes-publicas` | ACL | Ingesta, normalización DIVIPOLA, snapshots, breaker | No |
+| `fuentes-publicas` | ACL | Ingesta, normalización DIVIPOLA, snapshots; breaker planeado (IMP-05) | No |
 | `asistente-normativo` | Conformista de solo lectura | `ExplicacionNormativa` con RAG (Gemini o extractivo) y MCP | **Sí** |
 
 ---
@@ -77,7 +77,7 @@ src/
 │       └── infrastructure/   # adaptadores: Drizzle, HTTP, Gemini, MCP
 ├── shared/
 │   ├── kernel/               # Result, errores, Clock, EventBus, Logger (puertos)
-│   └── infrastructure/       # db (Drizzle), logger pino, breaker
+│   └── infrastructure/       # db (Drizzle), logger pino (breaker: pendiente, IMP-05)
 └── db/schema/                # esquemas Drizzle (un archivo por módulo)
 ```
 
@@ -141,6 +141,6 @@ GEMINI_API_KEY=                   # vacío => se fuerza modo extractivo
 GEMINI_MODEL=gemini-3.5-flash-lite  # probado el 2026-12-05; verificar vigencia en AI Studio
 GEMINI_EMBEDDING_MODEL=           # sin uso en el MVP (recuperación léxica)
 RAG_TIMEOUT_MS=3000
-BREAKER_TIMEOUT_MS=2000
+BREAKER_TIMEOUT_MS=2000   # reservada: todavía no hay circuit breaker
 LOG_LEVEL=info
 ```

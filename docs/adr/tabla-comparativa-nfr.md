@@ -54,3 +54,6 @@ Corrida completa con la ventana sostenida de 10 minutos del SDD: [`rendimiento-v
 NFR-03 se cumple en este equipo; en el portátil de la primera corrida, el pico no. La primera corrida en Windows se descartó porque el generador de carga omitía turnos (fila 35 de [`revision-humana.md`](../../skills/revision-humana.md)).
 
 > **Entorno de medición**: E2E del 2026-12-05 en Windows 11 + Docker Desktop + Microsoft Edge automatizado con Playwright ([guía de uso](../entregable-2/guia-de-uso.md)). La carga del 2026-12-12 se ejecutó desde el host Linux Arch (kernel 7.3.7-arch1-1), AMD Ryzen 5 3500U, 8 CPU lógicas, 17,5 GiB RAM, Node 26.15.0 y Docker Engine 29.10.1 / Compose 5.8.1; app y PostgreSQL 16 corrieron en Compose local. Se reutilizó el volumen `siembra-futuro_pgdata` que ya existía antes de la corrida. Esto es una medición local, con límite cliente `maxInFlight=100` y timeout 5 s; no representa producción. La ventana NFR-03 de 10 min no se ejecutó en esta corrida práctica.
+
+## Nota de estado (2026-12-22)
+No hay circuit breaker: `opossum` no está instalado y `BREAKER_TIMEOUT_MS` se lee pero nadie lo usa (IMP-05 y CAL-08 siguen pendientes). Donde la tabla dice *breaker*, describe la decisión de ADR-006, no algo construido.

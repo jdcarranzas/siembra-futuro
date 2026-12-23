@@ -30,3 +30,6 @@ NFR-02 exige P95 ≤ 250 ms en catálogos y NFR-04 que el núcleo no dependa en 
 - **Positivas**: catálogos rápidos y siempre disponibles; datos auditables (hash, fecha de corte); evaluación reproducible sin internet.
 - **Negativas**: los datos no están en tiempo real; el seed solo cubre algunos municipios en el prototipo.
 - **Mitigación**: la UI muestra siempre `fechaCorteDatos`; la ingesta completa queda disponible para ampliar cobertura.
+
+## Nota de estado (2026-12-22)
+No hay circuit breaker: `opossum` no está instalado y `BREAKER_TIMEOUT_MS` se lee pero nadie lo usa (IMP-05 y CAL-08 siguen pendientes). Tampoco existen `npm run ingest` ni el servicio `ingesta`: los datos vienen de la semilla versionada.

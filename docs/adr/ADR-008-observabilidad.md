@@ -27,3 +27,6 @@ El enunciado del Entregable 2 exige "registros de actividad (logs) para rastrear
 ## Consecuencias
 - **Positivas**: cada petición se puede seguir por su `requestId`; cumple la ley por diseño; sin servicios externos.
 - **Negativas**: sin panel de métricas; la latencia P95/P99 se mide con k6 (ADR-009), no en producción.
+
+## Nota de estado (2026-12-22)
+No hay circuit breaker: `opossum` no está instalado y `BREAKER_TIMEOUT_MS` se lee pero nadie lo usa (IMP-05 y CAL-08 siguen pendientes). `/ready` comprueba la base de datos y `pgvector`, no breakers ni snapshots.

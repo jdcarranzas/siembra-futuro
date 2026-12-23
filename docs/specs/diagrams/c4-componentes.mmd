@@ -20,7 +20,7 @@ flowchart TB
             an_i["infrastructure: Gemini | Extractivo | Fake"]
         end
         subgraph fp["fuentes-publicas (ACL)"]
-            fp_i["Normalizador DIVIPOLA,<br/>ingesta, breaker"]
+            fp_i["Normalizador DIVIPOLA,<br/>semilla<br/>(ingesta y breaker: planeados)"]
         end
         kernel["shared/kernel<br/>Result, Clock, EventBus, Logger"]
     end
