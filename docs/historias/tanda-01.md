@@ -79,23 +79,30 @@ construyó.
 **Como** visitante, **quiero** entender en un minuto qué es, quién hizo qué y cómo correrlo, **para** confiar en lo que veo.
 
 **Criterios de aceptación**
-- [ ] `README.md` en inglés con las secciones **What it is · Why · How to run · How it's tested · Project status**; pasa
+- [x] `README.md` en inglés con las secciones **What it is · Why · How to run · How it's tested · Project status**; pasa
       `check_readme.py` de `ci-standard`. El actual se conserva en `docs/README.es.md` con sus enlaces corregidos.
-- [ ] Sección *My role*: proyecto de curso de tres personas. Juan: arquitectura (ADR-003 a ADR-009 y C4), núcleo determinista, capa RAG,
+- [x] Sección *My role*: proyecto de curso de tres personas. Juan: arquitectura (ADR-003 a ADR-009 y C4), núcleo determinista, capa RAG,
       skills de seguridad y de calidad de pruebas, y mutación. Lo que lideró cada compañero se dice sin nombrarlo.
-- [ ] El README cuenta de frente: el código se generó con IA bajo specs y revisión humana, con enlace a `skills/revision-humana.md`; y el juez
+- [x] El README cuenta de frente: el código se generó con IA bajo specs y revisión humana, con enlace a `skills/revision-humana.md`; y el juez
       LLM tuvo kappa 0 frente a un solo calificador, así que **no está validado**.
-- [ ] *Project status* dice lo que falta: **no hay circuit breaker** (IMP-05 y CAL-08 siguen pendientes; `BREAKER_TIMEOUT_MS` se lee pero
+- [x] *Project status* dice lo que falta: **no hay circuit breaker** (IMP-05 y CAL-08 siguen pendientes; `BREAKER_TIMEOUT_MS` se lee pero
       nadie lo usa), no hay límite de peticiones y los datos educativos cubren tres municipios. Lo que sí hay es degradación a la cita oficial
       cuando Gemini falla.
-- [ ] Nada fuera de `docs/PROCEDENCIA.md` presenta el circuit breaker como implementado (README, diagramas y ADR-006 se revisan; un ADR
+- [x] Nada fuera de `docs/PROCEDENCIA.md` presenta el circuit breaker como implementado (README, diagramas y ADR-006 se revisan; un ADR
       aceptado no se reescribe, se le agrega una nota).
-- [ ] Enlaces relativos: 0 rotos. Hoy varios apuntan a los PDF y guiones que ya no están (D4). `.gitignore` excluye los PDF generados.
-- [ ] `.prettierignore` agrega Markdown y la evidencia de `evals/` (`reportes/`, `casos/`, `calibracion/`, `golden-dataset.json`): reformatear
+- [x] Enlaces relativos: 0 rotos. Hoy varios apuntan a los PDF y guiones que ya no están (D4). `.gitignore` excluye los PDF generados.
+- [x] `.prettierignore` agrega Markdown y la evidencia de `evals/` (`reportes/`, `casos/`, `calibracion/`, `golden-dataset.json`): reformatear
       evidencia no aporta y ensucia la comparación.
-- [ ] `prettier --write` en **un solo commit mecánico**, con su SHA en `.git-blame-ignore-revs`. Después, 243 tests y 36 de 36 mutantes: las
+- [x] `prettier --write` en **un solo commit mecánico**, con su SHA en `.git-blame-ignore-revs`. Después, 243 tests y 36 de 36 mutantes: las
       mutaciones buscan texto exacto en `src/`, así que un cambio de formato puede romperlas.
-- [ ] El PR se fusiona **sin squash**, para que el SHA del commit de formato siga existiendo.
+- [x] El PR se fusiona **sin squash**, para que el SHA del commit de formato siga existiendo.
+
+**Evidencia (2026-12-22, Windows 11, Node 26.13.1):**
+- `check_readme.py`: `all mandatory sections present`. Enlaces relativos en Markdown y HTML: 250 revisados, 0 rotos.
+- Circuit breaker: nota de estado en ADR-005 a ADR-008 y en la tabla comparativa; `requerimientos/arquitectura.md` y los tres diagramas C4
+  (con su PNG) dicen que está planeado. SDD, `.feature` y RTM no cambian: son la especificación, y la RTM ya decía `PENDIENTE`.
+- Formato: 17 archivos en `4bbd9ef`. Después, 243 pruebas y 36/36 mutantes. Prettier separó un `@ts-expect-error` de su línea en
+  `graders.test.ts` y `typecheck` falló; se corrigió en un commit aparte, sin tocar aserciones.
 
 **Fuera de alcance:** traducir `docs/`, corregir los avisos de `npm audit`, implementar el circuit breaker. **Depende de:** SF-01.
 

@@ -44,7 +44,10 @@ describe('POST /api/v1/explicaciones contra el índice normativo real (RF-06)', 
   });
 
   it('@RF-06 escenario 1 (modo extractivo, sin API key): cita literal de la Ley 1861 de 2017 y estado intacto', async () => {
-    const { status, cuerpo } = await explicar({ tema: 'SITUACION_MILITAR', contexto: contextoMilitar });
+    const { status, cuerpo } = await explicar({
+      tema: 'SITUACION_MILITAR',
+      contexto: contextoMilitar,
+    });
     expect(status).toBe(200);
     const e = RespuestaExplicacion.parse(cuerpo);
     expect(e.estado).toBe('ACTUAL');

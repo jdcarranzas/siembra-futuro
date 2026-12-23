@@ -25,7 +25,9 @@ module.exports = {
       comment: 'application/ depende de domain/ y de puertos, nunca de infrastructure/.',
       severity: 'error',
       from: { path: '^src/modules/[^/]+/application/' },
-      to: { path: ['^src/modules/[^/]+/infrastructure/', '^src/shared/infrastructure/', '^src/app/'] },
+      to: {
+        path: ['^src/modules/[^/]+/infrastructure/', '^src/shared/infrastructure/', '^src/app/'],
+      },
     },
     {
       name: 'aplicacion-sin-frameworks',
@@ -57,7 +59,8 @@ module.exports = {
     },
     {
       name: 'ia-solo-en-asistente',
-      comment: 'El SDK de Gemini solo se usa en modules/asistente-normativo/infrastructure (ADR-005).',
+      comment:
+        'El SDK de Gemini solo se usa en modules/asistente-normativo/infrastructure (ADR-005).',
       severity: 'error',
       from: { pathNot: '^src/modules/asistente-normativo/infrastructure/' },
       to: { path: 'node_modules/@google/genai' },

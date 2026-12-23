@@ -39,3 +39,6 @@ Restricciones:
 - **Positivas**: el sistema funciona siempre (con o sin Gemini); las decisiones legales no dependen del modelo; cero datos personales enviados; costo nulo o bajo.
 - **Negativas**: dependencia de un proveedor externo para la mejor experiencia; límites de cuota de la capa gratuita (respuestas 429).
 - **Mitigación**: las respuestas 429/5xx/timeout abren el circuit breaker de Gemini (ADR-006) y se responde en modo extractivo con `degradado: true`. Como Google puede usar los datos de la capa gratuita para mejorar sus productos, la regla de no enviar datos del perfil se verifica con una prueba que inspecciona el payload.
+
+## Nota de estado (2026-12-22)
+No hay circuit breaker: `opossum` no está instalado y `BREAKER_TIMEOUT_MS` se lee pero nadie lo usa (IMP-05 y CAL-08 siguen pendientes). Ante un 429, un 5xx o un timeout, cada petición se degrada por separado a la cita oficial; no se deja de llamar a Gemini.

@@ -67,7 +67,9 @@ async function request(endpoint) {
 async function checkReady() {
   const response = await request({ path: '/api/v1/ready', method: 'GET' });
   if (response.status !== 200) {
-    throw new Error(`GET /api/v1/ready devolvió ${response.status ?? response.transportError}, se esperaba 200.`);
+    throw new Error(
+      `GET /api/v1/ready devolvió ${response.status ?? response.transportError}, se esperaba 200.`,
+    );
   }
 }
 
@@ -75,7 +77,9 @@ async function warmUp() {
   for (const endpoint of Object.values(endpoints)) {
     const response = await request(endpoint);
     if (response.status !== 200) {
-      throw new Error(`${endpoint.method} ${endpoint.path} devolvió ${response.status ?? response.transportError} durante el calentamiento.`);
+      throw new Error(
+        `${endpoint.method} ${endpoint.path} devolvió ${response.status ?? response.transportError} durante el calentamiento.`,
+      );
     }
   }
 }
@@ -130,9 +134,13 @@ async function runPhase({ name, mix, targetRps, seconds }) {
   const elapsedMs = performance.now() - started;
   const latencies = results.map((result) => result.latencyMs).sort((a, b) => a - b);
   const percentile = (p) =>
-    latencies.length ? Number(latencies[Math.ceil((p / 100) * latencies.length) - 1].toFixed(2)) : null;
+    latencies.length
+      ? Number(latencies[Math.ceil((p / 100) * latencies.length) - 1].toFixed(2))
+      : null;
   const http5xx = results.filter((result) => result.status >= 500 && result.status <= 599).length;
-  const httpErrors = results.filter((result) => result.status >= 400 && result.status <= 599).length;
+  const httpErrors = results.filter(
+    (result) => result.status >= 400 && result.status <= 599,
+  ).length;
   const transportErrors = results.filter((result) => result.status === null).length;
   const successful = results.filter((result) => result.status >= 200 && result.status < 300).length;
   const statuses = {};
@@ -141,9 +149,9 @@ async function runPhase({ name, mix, targetRps, seconds }) {
   }
 
   const count = results.length;
-  const serverErrorPercent = count ? Number((http5xx * 100 / count).toFixed(3)) : 0;
+  const serverErrorPercent = count ? Number(((http5xx * 100) / count).toFixed(3)) : 0;
   const allErrorPercent = count
-    ? Number(((httpErrors + transportErrors) * 100 / count).toFixed(3))
+    ? Number((((httpErrors + transportErrors) * 100) / count).toFixed(3))
     : 0;
   return {
     name,
@@ -156,9 +164,9 @@ async function runPhase({ name, mix, targetRps, seconds }) {
     maxInFlightSlotsSkipped,
     maxInFlight: config.maxInFlight,
     maxInFlightObserved,
-    launchRps: Number((launched * 1000 / schedulingMs).toFixed(2)),
-    completedRps: Number((count * 1000 / elapsedMs).toFixed(2)),
-    successfulRps: Number((successful * 1000 / elapsedMs).toFixed(2)),
+    launchRps: Number(((launched * 1000) / schedulingMs).toFixed(2)),
+    completedRps: Number(((count * 1000) / elapsedMs).toFixed(2)),
+    successfulRps: Number(((successful * 1000) / elapsedMs).toFixed(2)),
     schedulingMs: Number(schedulingMs.toFixed(2)),
     elapsedMs: Number(elapsedMs.toFixed(2)),
     latencyMs: {
@@ -258,11 +266,16 @@ async function main() {
     completedAt: new Date().toISOString(),
     baseUrl,
     assumptions: {
-      nfr02Rps: '50 RPS por endpoint; el SDD fija latencias para NFR-02, pero no especifica una tasa.',
-      nfr03Mix: 'Un tercio de las peticiones a cada endpoint: línea de tiempo, colegios y programas.',
-      responseLatency: 'Desde el inicio de fetch hasta consumir el cuerpo HTTP completo; el calentamiento se excluye.',
-      completedRps: 'Respuestas completadas dividido por el tiempo total de fase, incluido el drenaje de peticiones en vuelo.',
-      concurrencyLimit: 'Las llegadas se omiten cuando se alcanza maxInFlight; se informan para no ocultar carga no generada.',
+      nfr02Rps:
+        '50 RPS por endpoint; el SDD fija latencias para NFR-02, pero no especifica una tasa.',
+      nfr03Mix:
+        'Un tercio de las peticiones a cada endpoint: línea de tiempo, colegios y programas.',
+      responseLatency:
+        'Desde el inicio de fetch hasta consumir el cuerpo HTTP completo; el calentamiento se excluye.',
+      completedRps:
+        'Respuestas completadas dividido por el tiempo total de fase, incluido el drenaje de peticiones en vuelo.',
+      concurrencyLimit:
+        'Las llegadas se omiten cuando se alcanza maxInFlight; se informan para no ocultar carga no generada.',
     },
     environment: {
       platform: os.platform(),

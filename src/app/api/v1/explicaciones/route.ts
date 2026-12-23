@@ -26,7 +26,10 @@ async function resultadoAExplicar(
 ): Promise<ResultadoDeterminista> {
   if (tema === TEMA_GRATUIDAD) {
     if (contexto.tipo !== 'GRATUIDAD') {
-      throw new ErrorDominio('ESTADO_NO_CORRESPONDE', 'Gratuidad requiere su contexto de evaluación.');
+      throw new ErrorDominio(
+        'ESTADO_NO_CORRESPONDE',
+        'Gratuidad requiere su contexto de evaluación.',
+      );
     }
     const evaluacion = await serviciosOfertaEducativa().evaluarGratuidad(
       contexto.criterios,
@@ -41,7 +44,8 @@ async function resultadoAExplicar(
   }
 
   const regla = CATALOGO_TRAMITES.find((tramite) => tramite.codigo === tema);
-  if (!regla) throw new ErrorDominio('TEMA_DESCONOCIDO', `No existe el trámite ${tema} en el catálogo.`);
+  if (!regla)
+    throw new ErrorDominio('TEMA_DESCONOCIDO', `No existe el trámite ${tema} en el catálogo.`);
   if (contexto.tipo !== 'TRAMITE') {
     throw new ErrorDominio('ESTADO_NO_CORRESPONDE', 'El trámite requiere su perfil de cálculo.');
   }

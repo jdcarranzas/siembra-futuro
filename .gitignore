@@ -55,5 +55,5 @@ next-env.d.ts
 # Serena (caché local del asistente)
 .serena/
 
-# Enunciado del curso (no se versiona)
-docs/entregable-3/ISIA Entregable 3.pdf
+# Informes en PDF: se generan con scripts/build_e*_pdf.py; la fuente es el Markdown
+docs/**/*.pdf

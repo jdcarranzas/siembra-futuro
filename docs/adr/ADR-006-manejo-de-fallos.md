@@ -41,3 +41,6 @@ Dependencias que pueden fallar:
 - **Positivas**: la caída de un portal o de Gemini no tumba ninguna funcionalidad determinista; el usuario ve claramente cuándo los datos o la explicación están degradados.
 - **Negativas**: los datos pueden estar desactualizados mientras un portal siga caído; hay que calibrar los umbrales del breaker.
 - **Verificación**: CAL-08 simula cada fallo y comprueba respuesta determinista + `degradado: true` + evento emitido.
+
+## Nota de estado (2026-12-22)
+No hay circuit breaker: `opossum` no está instalado y `BREAKER_TIMEOUT_MS` se lee pero nadie lo usa (IMP-05 y CAL-08 siguen pendientes). La decisión se mantiene; de ella están implementados los timeouts de SQL y de Gemini, la degradación de RF-06 a la cita oficial, los errores `problem+json` y los healthchecks. Los catálogos se leen siempre de PostgreSQL. `/ready` comprueba la base de datos y `pgvector`, no breakers ni snapshots.

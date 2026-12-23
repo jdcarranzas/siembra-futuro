@@ -30,7 +30,9 @@ export function Gratuidad() {
   const [estrato, setEstrato] = useState('');
   const [priorizado, setPriorizado] = useState('');
   const [resultado, setResultado] = useState<RespuestaEvaluacionGratuidad | null>(null);
-  const [solicitudEvaluada, setSolicitudEvaluada] = useState<SolicitudEvaluacionGratuidad | null>(null);
+  const [solicitudEvaluada, setSolicitudEvaluada] = useState<SolicitudEvaluacionGratuidad | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 

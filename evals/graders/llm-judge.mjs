@@ -163,7 +163,9 @@ async function consultar(prompt, { modelo, clave }) {
     const cuotaDiaria = JSON.stringify(cuerpo.error?.details ?? '').includes('PerDay');
     const reintentable = !cuotaDiaria && (respuesta.status === 429 || respuesta.status >= 500);
     if (!reintentable || intento >= REINTENTOS) {
-      throw new Error(`Gemini respondió ${respuesta.status}: ${cuerpo.error?.message ?? ''}`.slice(0, 300));
+      throw new Error(
+        `Gemini respondió ${respuesta.status}: ${cuerpo.error?.message ?? ''}`.slice(0, 300),
+      );
     }
     const sugerido = cuerpo.error?.details?.find((d) => d.retryDelay)?.retryDelay;
     await esperar(sugerido ? (Number.parseFloat(sugerido) + 1) * 1000 : intento * 10_000);
@@ -228,7 +230,9 @@ async function principal() {
     }
     const [primera] = corridas;
     const estable = corridas.every((c) => c.veredicto === primera.veredicto);
-    console.log(`${primera.veredicto.padEnd(5)} ${caso.id} (${tarea.id}) ${DIMENSIONES.map((d) => primera.puntajes[d]).join('/')}${estable ? '' : ' INESTABLE'}`);
+    console.log(
+      `${primera.veredicto.padEnd(5)} ${caso.id} (${tarea.id}) ${DIMENSIONES.map((d) => primera.puntajes[d]).join('/')}${estable ? '' : ' INESTABLE'}`,
+    );
     return {
       caso: caso.id,
       tarea: tarea.id,

@@ -42,7 +42,9 @@ const compactar = (texto) =>
 
 /** La evidencia del juez debe existir en el parche; si no, el hallazgo no cuenta. */
 export function citaEnParche(cita, parche) {
-  const buscada = String(cita ?? '').replace(/\s+/g, ' ').trim();
+  const buscada = String(cita ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (buscada.length < 8) return false;
   const texto = compactar(parche);
   return texto.includes(buscada) || texto.includes(compactar(buscada));
@@ -80,7 +82,8 @@ export function compararPuntajes(pares) {
     DIMENSIONES.map((d) => {
       const dif = pares.map((p) => p.grader[d] - p.referencia[d]);
       const n = dif.length;
-      const media = (xs) => (n === 0 ? null : Math.round((xs.reduce((a, b) => a + b, 0) / n) * 100) / 100);
+      const media = (xs) =>
+        n === 0 ? null : Math.round((xs.reduce((a, b) => a + b, 0) / n) * 100) / 100;
       return [
         d,
         {
