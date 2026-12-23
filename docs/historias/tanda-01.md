@@ -202,7 +202,7 @@ clona solo el último commit). **Depende de:** SF-02.
 - [x] Trivy antes y después, con 0 críticas.
 - [x] `/api/v1/health` y `/api/v1/ready` dan 200 con la imagen nueva, en un proyecto de Compose aislado.
 - [x] `just check` en verde.
-- [ ] CI en verde.
+- [x] CI en verde.
 
 **Evidencia (2026-12-22, Windows 11 con Docker Desktop):**
 - Trivy 0.70.0, vulnerabilidades corregibles de la imagen final:
@@ -217,6 +217,7 @@ clona solo el último commit). **Depende de:** SF-02.
 - Proyecto `siembra-futuro-sf05`, con la base sembrada y en modo `extractivo`: `/health` 200 y `/ready` 200 (`baseDatos` y `pgvector` en ok).
   El proyecto ya se borró.
 - `just check`: exit 0 en 144 s; 243 + 35 + 21 pruebas y 36/36 mutantes.
+- CI: [run del PR 6](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51240861479) en verde, con `scan` incluido; `publish` solo corre en `main`.
 - El tamaño no baja (296,7 MB sin comprimir): los archivos se borran en una capa nueva y siguen en la capa de la imagen base.
 
 **Fuera de alcance:** yarn, que también viene en la imagen base y sigue ahí (Trivy no le reporta nada), y busybox. **Depende de:** SF-04.
