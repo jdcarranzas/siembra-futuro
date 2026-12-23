@@ -1,3 +1,4 @@
+import '@/shared/infrastructure/db';
 import type { ReglaTramite } from './tipos';
 
 /**
