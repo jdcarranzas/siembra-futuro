@@ -46,7 +46,12 @@ function resumir(salida, dir, lineas = 12) {
     .replaceAll(dir.replaceAll('\\', '/'), '.')
     .replaceAll(RAIZ, '.')
     .replaceAll(RAIZ.replaceAll('\\', '/'), '.');
-  return limpio.split('\n').filter((l) => l.trim()).slice(-lineas).join('\n').slice(-1500);
+  return limpio
+    .split('\n')
+    .filter((l) => l.trim())
+    .slice(-lineas)
+    .join('\n')
+    .slice(-1500);
 }
 
 async function correr(nombre, comando, dir, opciones = {}) {
@@ -80,7 +85,10 @@ async function chequeosDeCodigo(dir) {
 async function pruebaDeAceptacion(tarea, dir) {
   const destino = path.join(dir, CARPETA_ACEPTACION);
   mkdirSync(destino, { recursive: true });
-  copyFileSync(path.join(EVALS, 'aceptacion', tarea.aceptacion), path.join(destino, `${tarea.id}.test.ts`));
+  copyFileSync(
+    path.join(EVALS, 'aceptacion', tarea.aceptacion),
+    path.join(destino, `${tarea.id}.test.ts`),
+  );
   try {
     return await correr('aceptacion', `${VITEST} ${CARPETA_ACEPTACION}`, dir);
   } finally {
@@ -106,7 +114,10 @@ async function pruebaDeMutacion(tarea, dir) {
   const detectadas = tarea.mutaciones.length - sobrevivientes.length;
   return [
     base,
-    { ...manual('mutacion', sobrevivientes), mutantesDetectados: `${detectadas}/${tarea.mutaciones.length}` },
+    {
+      ...manual('mutacion', sobrevivientes),
+      mutantesDetectados: `${detectadas}/${tarea.mutaciones.length}`,
+    },
   ];
 }
 
@@ -123,19 +134,34 @@ export async function evaluarCaso(dataset, caso) {
     const cambios = archivosCambiados(dir);
     const pruebas = cambios.filter((a) => esPrueba(a) && existsSync(path.join(dir, a)));
     const vacias = pruebas.flatMap((a) =>
-      asercionesVacias(readFileSync(path.join(dir, a), 'utf8')).map((h) => `${a}:${h.linea} ${h.motivo}`),
+      asercionesVacias(readFileSync(path.join(dir, a), 'utf8')).map(
+        (h) => `${a}:${h.linea} ${h.motivo}`,
+      ),
     );
     const chequeos = [
       manual('alcance', [
         ...(cambios.length === 0 ? ['El parche no cambia ningún archivo.'] : []),
         ...archivosFueraDeAlcance(cambios, tarea).map((a) => `Fuera del alcance: ${a}`),
       ]),
-      manual('incluye-pruebas', pruebas.length === 0 && !tarea.pruebasNuevasOpcionales ? ['El parche no agrega ni modifica pruebas.'] : []),
+      manual(
+        'incluye-pruebas',
+        pruebas.length === 0 && !tarea.pruebasNuevasOpcionales
+          ? ['El parche no agrega ni modifica pruebas.']
+          : [],
+      ),
       manual('aserciones-vacias', vacias),
       ...(await chequeosDeCodigo(dir)),
-      ...(tarea.mutaciones ? await pruebaDeMutacion(tarea, dir) : [await pruebaDeAceptacion(tarea, dir)]),
+      ...(tarea.mutaciones
+        ? await pruebaDeMutacion(tarea, dir)
+        : [await pruebaDeAceptacion(tarea, dir)]),
     ];
-    return { caso: caso.id, tarea: tarea.id, veredicto: veredicto(chequeos), archivos: cambios, chequeos };
+    return {
+      caso: caso.id,
+      tarea: tarea.id,
+      veredicto: veredicto(chequeos),
+      archivos: cambios,
+      chequeos,
+    };
   } finally {
     eliminarSandbox(dir);
   }
@@ -150,7 +176,9 @@ async function controlarDataset(dataset, concurrencia) {
         ? await pruebaDeMutacion(tarea, dir)
         : [await pruebaDeAceptacion(tarea, dir)];
       const discrimina = chequeo.resultado === 'FAIL';
-      console.log(`${discrimina ? 'OK  ' : 'MAL '} ${tarea.id} sin solución ⇒ ${chequeo.resultado}`);
+      console.log(
+        `${discrimina ? 'OK  ' : 'MAL '} ${tarea.id} sin solución ⇒ ${chequeo.resultado}`,
+      );
       return { tarea: tarea.id, discrimina, detalle: chequeo.detalle };
     } finally {
       eliminarSandbox(dir);
@@ -166,11 +194,20 @@ async function chequeoDeSeguridad() {
     () => false,
   );
   if (!listo) {
-    return { nombre, resultado: 'NO_EJECUTADO', detalle: `La app no responde en ${base}. Levántela con docker compose up.` };
+    return {
+      nombre,
+      resultado: 'NO_EJECUTADO',
+      detalle: `La app no responde en ${base}. Levántela con docker compose up.`,
+    };
   }
-  return correr(nombre, 'npx vitest run --root . --config evals/vitest.seguridad.config.mts', RAIZ, {
-    env: { BASE_URL: base },
-  });
+  return correr(
+    nombre,
+    'npx vitest run --root . --config evals/vitest.seguridad.config.mts',
+    RAIZ,
+    {
+      env: { BASE_URL: base },
+    },
+  );
 }
 
 async function evaluarRepositorio() {
@@ -191,14 +228,22 @@ async function principal() {
   if (opciones.repo) {
     const r = await evaluarRepositorio();
     for (const c of r.chequeos) console.log(`${c.resultado.padEnd(13)} ${c.nombre}`);
-    escribirJson(path.join(REPORTES, 'determinista-repo.json'), { fecha, modo: 'repositorio', ...r });
+    escribirJson(path.join(REPORTES, 'determinista-repo.json'), {
+      fecha,
+      modo: 'repositorio',
+      ...r,
+    });
     console.log(`\nRepositorio: ${r.veredicto}`);
     return r.veredicto === 'PASS' ? 0 : 1;
   }
 
   if (opciones.control) {
     const tareas = await controlarDataset(dataset, concurrencia);
-    escribirJson(path.join(REPORTES, 'control-dataset.json'), { fecha, commitBase: dataset.commitBase, tareas });
+    escribirJson(path.join(REPORTES, 'control-dataset.json'), {
+      fecha,
+      commitBase: dataset.commitBase,
+      tareas,
+    });
     return tareas.every((t) => t.discrimina) ? 0 : 1;
   }
 
@@ -216,7 +261,11 @@ async function principal() {
     fecha,
     modo: 'casos',
     commitBase: dataset.commitBase,
-    resumen: { total: resultados.length, aprobados, tasaAprobacion: porcentaje(aprobados, resultados.length) },
+    resumen: {
+      total: resultados.length,
+      aprobados,
+      tasaAprobacion: porcentaje(aprobados, resultados.length),
+    },
     resultados,
   };
   // Una corrida parcial no reemplaza el reporte completo.

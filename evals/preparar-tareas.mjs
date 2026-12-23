@@ -57,7 +57,11 @@ if (accion === 'crear') {
     const parche = extraerParche(path.join(destino, tarea.id));
     escribirJson(path.join(carpeta, 'caso.json'), { tarea: tarea.id });
     writeFileSync(path.join(carpeta, 'candidato.patch'), parche);
-    origen.casos[mapa[tarea.id]] = { origen: 'IA', tarea: tarea.id, modelo: String(opciones.modelo) };
+    origen.casos[mapa[tarea.id]] = {
+      origen: 'IA',
+      tarea: tarea.id,
+      modelo: String(opciones.modelo),
+    };
     console.log(`${tarea.id} → ${mapa[tarea.id]} (${parche.split('\n').length} líneas)`);
   }
   escribirJson(rutaOrigen, origen);

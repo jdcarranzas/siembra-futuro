@@ -80,7 +80,9 @@ describe('contratos de eventos v1 (DIS-03)', () => {
 
   it('exige la versión 1 y un ocurridoEn ISO 8601', () => {
     const base = EJEMPLOS.LineaDeTiempoCalculada;
-    expect(EVENTOS_V1.LineaDeTiempoCalculada.safeParse({ ...base, version: 2 }).success).toBe(false);
+    expect(EVENTOS_V1.LineaDeTiempoCalculada.safeParse({ ...base, version: 2 }).success).toBe(
+      false,
+    );
     expect(
       EVENTOS_V1.LineaDeTiempoCalculada.safeParse({ ...base, ocurridoEn: '06/12/2026' }).success,
     ).toBe(false);

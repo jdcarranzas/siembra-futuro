@@ -3,7 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 const configuredBaseUrl = process.env.BASE_URL?.trim();
-const BASE_URL = (configuredBaseUrl?.startsWith('http') ? configuredBaseUrl : 'http://localhost:3000').replace(/\/+$/, '');
+const BASE_URL = (
+  configuredBaseUrl?.startsWith('http') ? configuredBaseUrl : 'http://localhost:3000'
+).replace(/\/+$/, '');
 const COMPOSE_PROJECT = process.env.SECURITY_COMPOSE_PROJECT || 'siembra-futuro';
 const PERFIL = {
   fechaNacimiento: '2012-05-10',
@@ -39,7 +41,8 @@ function query(path: string, params: Record<string, string>) {
 
 beforeAll(async () => {
   const ready = await fetch(`${BASE_URL}/api/v1/ready`, { signal: AbortSignal.timeout(10_000) });
-  if (ready.status !== 200) throw new Error(`/api/v1/ready respondió ${ready.status}, se requiere 200.`);
+  if (ready.status !== 200)
+    throw new Error(`/api/v1/ready respondió ${ready.status}, se requiere 200.`);
 });
 
 describe('E3-05 — pruebas negativas reales contra la API (baseline antes de hardening)', () => {
@@ -79,12 +82,15 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
     expect(text).not.toContain(attack);
   });
 
-  it.each(['colegios', 'programas'])('rechaza manipulación SQL en pagina para %s', async (catalogo) => {
-    const response = await query(`/api/v1/municipios/05001/${catalogo}`, {
-      pagina: '1 OR 1=1 --',
-    });
-    expect(response.status).toBe(400);
-  });
+  it.each(['colegios', 'programas'])(
+    'rechaza manipulación SQL en pagina para %s',
+    async (catalogo) => {
+      const response = await query(`/api/v1/municipios/05001/${catalogo}`, {
+        pagina: '1 OR 1=1 --',
+      });
+      expect(response.status).toBe(400);
+    },
+  );
 
   it.each([
     ['sector', '<img src=x onerror=alert(1)>'],
@@ -293,7 +299,9 @@ describe('E3-05 — pruebas negativas reales contra la API (baseline antes de ha
     const response = await query('/api/v1/municipios', { q: 'q'.repeat(61) });
     const text = await response.text();
     expect(response.status).toBe(400);
-    expect(text).not.toMatch(/node_modules\/|\/app\/|DATABASE_URL|GEMINI_API_KEY|process\.env|-----BEGIN PRIVATE KEY-----/i);
+    expect(text).not.toMatch(
+      /node_modules\/|\/app\/|DATABASE_URL|GEMINI_API_KEY|process\.env|-----BEGIN PRIVATE KEY-----/i,
+    );
     expect(text).not.toMatch(/\n\s+at\s+.+\n\s+at\s+/);
   });
 });

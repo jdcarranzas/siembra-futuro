@@ -53,7 +53,8 @@ const comparar = (referencias, grader) =>
       .map(({ caso, veredicto }) => ({ caso, referencia: veredicto, grader: grader(caso) }))
       .filter((p) => p.grader === 'PASS' || p.grader === 'FAIL'),
   );
-const paraCadaGrader = (fn) => Object.fromEntries(Object.entries(graders).map(([k, g]) => [k, fn(g)]));
+const paraCadaGrader = (fn) =>
+  Object.fromEntries(Object.entries(graders).map(([k, g]) => [k, fn(g)]));
 
 const ids = Object.keys(origen.casos).sort();
 const generados = ids.filter((id) => origen.casos[id].origen === 'IA');
@@ -75,7 +76,11 @@ const reporte = {
   deteccionDeDefectosSembrados: {
     porGrader: paraCadaGrader((g) => {
       const detectados = sembrados.filter((id) => g(id) === 'FAIL').length;
-      return { detectados, total: sembrados.length, tasa: porcentaje(detectados, sembrados.length) };
+      return {
+        detectados,
+        total: sembrados.length,
+        tasa: porcentaje(detectados, sembrados.length),
+      };
     }),
     detalle: sembrados.map((id) => ({
       caso: id,
@@ -119,9 +124,19 @@ const filasGrader = Object.entries(NOMBRES).map(([k, nombre]) => {
   const d = reporte.deteccionDeDefectosSembrados.porGrader[k];
   const h = hg.veredictos?.[k];
   const humano = h
-    ? [pct(h.acuerdo), h.falsoPositivo, h.falsoNegativo, h.kappa === null ? '—' : String(h.kappa).replace('.', ',')]
+    ? [
+        pct(h.acuerdo),
+        h.falsoPositivo,
+        h.falsoNegativo,
+        h.kappa === null ? '—' : String(h.kappa).replace('.', ','),
+      ]
     : Array(4).fill('PENDIENTE');
-  return [nombre, `${a.aprobados}/${a.evaluados} (${pct(a.tasa)})`, `${d.detectados}/${d.total} (${pct(d.tasa)})`, ...humano];
+  return [
+    nombre,
+    `${a.aprobados}/${a.evaluados} (${pct(a.tasa)})`,
+    `${d.detectados}/${d.total} (${pct(d.tasa)})`,
+    ...humano,
+  ];
 });
 const filasCaso = ids.map((id) => {
   const { tarea, origen: de, defecto } = origen.casos[id];
@@ -129,8 +144,20 @@ const filasCaso = ids.map((id) => {
   const promedio = j?.puntajes
     ? (Object.values(j.puntajes).reduce((a, b) => a + b, 0) / 5).toFixed(1).replace('.', ',')
     : '—';
-  const personas = referencias.filter((h) => h.caso === id).map((h) => h.veredicto).join(', ') || '—';
-  return [id, tarea, de === 'IA' ? 'IA' : `Sembrado: ${defecto}`, det.get(id)?.veredicto, `${j?.veredicto}${j?.estable === false ? ' (inestable)' : ''}`, promedio, personas];
+  const personas =
+    referencias
+      .filter((h) => h.caso === id)
+      .map((h) => h.veredicto)
+      .join(', ') || '—';
+  return [
+    id,
+    tarea,
+    de === 'IA' ? 'IA' : `Sembrado: ${defecto}`,
+    det.get(id)?.veredicto,
+    `${j?.veredicto}${j?.estable === false ? ' (inestable)' : ''}`,
+    promedio,
+    personas,
+  ];
 });
 const tabla = (titulos, filas) =>
   [titulos, titulos.map(() => '---'), ...filas].map((f) => `| ${f.join(' | ')} |`).join('\n');
@@ -146,7 +173,8 @@ ${tabla(['Caso', 'Tarea', 'Origen', 'Determinista', 'Juez LLM', 'Promedio del ju
 `,
 );
 
-const mostrar = (o) => Object.entries(o).forEach(([k, v]) => console.log(`  ${k}: ${JSON.stringify(v)}`));
+const mostrar = (o) =>
+  Object.entries(o).forEach(([k, v]) => console.log(`  ${k}: ${JSON.stringify(v)}`));
 console.log('Aprobación de artefactos generados por la IA');
 mostrar(reporte.aprobacionDeArtefactosGeneradosPorIA);
 console.log('Detección de defectos sembrados');
