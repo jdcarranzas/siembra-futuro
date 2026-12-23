@@ -1,8 +1,11 @@
 # syntax=docker/dockerfile:1
 # Imagen multi-etapa de Siembra Futuro (OPS-01, ADR-001).
 
+# Única versión de Node del proyecto: la usan la app y las herramientas de `just check`.
+ARG NODE_IMAGE=node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+
 # 1) Dependencias (capa cacheada mientras no cambie package-lock.json)
-FROM node:24-alpine AS deps
+FROM ${NODE_IMAGE} AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -17,8 +20,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM tools AS builder
 RUN npm run build
 
+# Herramientas de `just check` (scripts/tool.sh): el repositorio se monta en /repo. No forma parte de la imagen final.
+FROM ${NODE_IMAGE} AS check
+RUN apk add --no-cache git python3 && git config --system --add safe.directory '*'
+COPY --from=deps /app/node_modules /repo/node_modules
+# El contenedor corre con el usuario del host: Vitest guarda su caché en node_modules/.vite
+RUN chmod 1777 /repo/node_modules
+WORKDIR /repo
+
 # 4) Imagen final mínima, sin herramientas de desarrollo, usuario sin privilegios
-FROM node:24-alpine AS runner
+FROM ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
