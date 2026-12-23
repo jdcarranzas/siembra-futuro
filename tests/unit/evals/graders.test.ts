@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import dataset from '../../../evals/golden-dataset.json';
 // @ts-expect-error -- los graders son scripts .mjs sin tipos
 import { archivosFueraDeAlcance, asercionesVacias, veredicto } from '../../../evals/lib/reglas.mjs';
-// @ts-expect-error -- los graders son scripts .mjs sin tipos
 import {
   citaEnParche,
   compararPuntajes,
   compararVeredictos,
   veredictoRubrica,
+  // @ts-expect-error -- los graders son scripts .mjs sin tipos
 } from '../../../evals/lib/rubrica.mjs';
 // @ts-expect-error -- los graders son scripts .mjs sin tipos
 import { calificar } from '../../../evals/graders/llm-judge.mjs';
