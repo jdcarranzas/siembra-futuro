@@ -1,0 +1,16 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  ci:
+    uses: jdcarranzas/ci-standard/.github/workflows/infra.yml@v1
+    with:
+      profile: service
+      junit-files: reports/junit-unit.xml reports/junit-integration.xml reports/junit-bdd.xml
+    secrets: inherit
