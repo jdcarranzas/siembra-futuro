@@ -1,11 +1,8 @@
+# Ningún archivo oculto entra a la imagen
+.*
 node_modules
-.next
 coverage
-.git
-.claude
-.env
-.env.*
-!.env.example
+reports
 docs
 requerimientos
 *.log

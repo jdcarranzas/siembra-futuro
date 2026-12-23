@@ -1,0 +1,5 @@
+# Overlay for scripts/test.sh: the database of docker-compose.yml without a host port.
+services:
+  db:
+    ports: !reset []
+    restart: 'no'

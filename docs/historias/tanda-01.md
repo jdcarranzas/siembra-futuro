@@ -113,13 +113,13 @@ construyó.
 **Como** desarrollador, **quiero** un comando que corra lo mismo que el CI, **para** saber antes del push si algo se rompe.
 
 **Criterios de aceptación**
-- [ ] `just check` = `hygiene format lint types test regression`, igual en Windows (Git Bash) y Linux. Solo pide `bash`, `git`, `docker` y
+- [x] `just check` = `hygiene format lint types test regression`, igual en Windows (Git Bash) y Linux. Solo pide `bash`, `git`, `docker` y
       `just`: Node corre en un contenedor, porque `infra.yml` no instala Node y el proyecto exige ≥ 24.
-- [ ] Imagen de herramientas propia (Node 24 con git, que la mutación necesita). `node_modules` en un volumen con nombre: los binarios de Windows
+- [x] Imagen de herramientas propia (Node 24 con git, que la mutación necesita). `node_modules` en un volumen con nombre: los binarios de Windows
       no sirven en Linux y no se toca la carpeta del host.
-- [ ] Node 24 y `pgvector/pgvector:pg16` fijados por **digest** en Dockerfile, Compose e imagen de herramientas; una versión se escribe en un
+- [x] Node 24 y `pgvector/pgvector:pg16` fijados por **digest** en Dockerfile, Compose e imagen de herramientas; una versión se escribe en un
       solo lugar o un chequeo falla si difieren.
-- [ ] Recetas:
+- [x] Recetas:
 
       | Receta | Corre |
       |---|---|
@@ -130,18 +130,31 @@ construyó.
       | `test` | unitarias con cobertura, integración y BDD; un JUnit por suite en `reports/` |
       | `regression` | mutación y `metrics.extra.json` |
 
-- [ ] PostgreSQL de pruebas en un proyecto de Compose propio (`-p siembra-futuro-check`), con volumen propio, sin puerto en el host, y apagado
+- [x] PostgreSQL de pruebas en un proyecto de Compose propio (`-p siembra-futuro-check`), con volumen propio, sin puerto en el host, y apagado
       siempre, falle o no. Se comprueba que un `siembra-futuro` ya levantado en la misma máquina no cambia.
-- [ ] `test` da 243 unitarias, 35 de integración y 21 escenarios. Si integración o BDD difieren de lo que dice el README, se diagnostica y se
+- [x] `test` da 243 unitarias, 35 de integración y 21 escenarios. Si integración o BDD difieren de lo que dice el README, se diagnostica y se
       reporta; no se ajusta la prueba.
-- [ ] `metrics.extra.json` (ignorado por git), solo con `evals` y `extra`:
+- [x] `metrics.extra.json` (ignorado por git), solo con `evals` y `extra`:
   - de este run: tasa de mutación y cobertura de líneas (0 a 1). La cobertura se mide dentro de `regression`: en CI los jobs no comparten disco;
   - de reportes versionados, con `dataset` que diga que son una corrida manual y su fecha: grader determinista y kappa del juez;
   - lo que falte se omite, nunca se escribe como 0.
-- [ ] `just check` no deja archivos versionados modificados. Hoy `evals:mutacion` reescribe `evals/reportes/mutacion-repo.json`.
-- [ ] Ninguna variable `GEMINI_*` llega a los contenedores, y se verifica en la receta.
-- [ ] Imagen de la app: `docker build` sin argumentos da la etapa `runner`; Trivy local con 0 críticas corregibles, o el PR las lista con su
+- [x] `just check` no deja archivos versionados modificados. Hoy `evals:mutacion` reescribe `evals/reportes/mutacion-repo.json`.
+- [x] Ninguna variable `GEMINI_*` llega a los contenedores, y se verifica en la receta.
+- [x] Imagen de la app: `docker build` sin argumentos da la etapa `runner`; Trivy local con 0 críticas corregibles, o el PR las lista con su
       plan. Una excepción en `.trivyignore` lleva `exp:AAAA-MM-DD` y la aprueba Juan.
+
+**Evidencia (2026-12-22, Windows 11 con Docker Desktop; Linux: contenedor Alpine, usuario 1001, clon limpio con `--depth 1`):**
+- `just check` en Windows: exit 0 en 114 s, sin archivos versionados modificados. En Linux, las seis recetas dan exit 0. La primera corrida en
+  Linux falló: el volumen de `node_modules` lo había usado `root` y Vite no podía escribir su caché. Ahora hay un volumen por usuario.
+- `test`: 243 unitarias, 35 de integración y 21 escenarios (96 pasos), igual que el README. `regression`: 36/36 y 99,66 % de líneas.
+- Versiones: Node en el `ARG` del `Dockerfile` (la imagen de herramientas es su etapa `check`) y PostgreSQL en `docker-compose.yml`, que
+  `docker-compose.check.yml` solo complementa.
+- `siembra-futuro` estaba levantado: mismos contenedores y hora de arranque, volcado idéntico antes y después, y 0 filas escritas. Con una suite
+  que falla a propósito, no quedan contenedor ni volumen de prueba.
+- Gemini: con `GEMINI_API_KEY` definida en el host, `just check` pasa; si se fuerza su entrada al contenedor, `tool.sh` termina con exit 1.
+- Trivy 0.70.0 sobre la etapa `runner`: 0 críticas y 25 altas corregibles, todas de la imagen base (22 de `tar`, dentro de npm; 3 de busybox).
+  No frenan `scan`; se corrigen al subir el digest de Node. Sin `.trivyignore`.
+- La mutación prueba el último commit, no los cambios sin confirmar: así funcionaba ya y queda dicho en el `justfile`.
 
 **Fuera de alcance:** `test:security` y `test:load` (necesitan la app levantada), `evals:determinista` completo (necesita el historial, y el CI
 clona solo el último commit). **Depende de:** SF-02.
