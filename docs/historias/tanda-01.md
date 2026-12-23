@@ -1,6 +1,6 @@
 # Tanda 01 · Siembra Futuro adopta el estándar (perfil service)
 
-**Estado:** aprobada (2026-12-22), en curso.
+**Estado:** cerrada (2026-12-22). El repo sigue privado: pasarlo a público lo decide Juan (D6).
 
 **Objetivo de la tanda:** al cerrarla existe `jdcarranzas/siembra-futuro`, con el historial del proyecto sin nombres de terceros, README en
 inglés, `just check`, y el `ci.yml` corto que llama a `infra.yml@v1` con `profile: service`, pasa los 10 gates, publica la imagen en GHCR y
@@ -172,7 +172,7 @@ clona solo el último commit). **Depende de:** SF-02.
 - [x] `portfolio-metrics` es válido y trae `image`, `evals`, `extra` y `quality.tests` = 299 (243 + 35 + 21), o el número real explicado.
 - [x] El gate frena de verdad: en una rama desechable, un import prohibido de `infrastructure` en `domain` hace fallar `lint`. Se enlaza el run y
       la rama se borra.
-- [ ] Tras fusionar, `publish` sube `ghcr.io/jdcarranzas/siembra-futuro` con tag por SHA. La imagen descargada responde 200 en
+- [x] Tras fusionar, `publish` sube `ghcr.io/jdcarranzas/siembra-futuro` con tag por SHA. La imagen descargada responde 200 en
       `/api/v1/health` y en `/api/v1/ready` con la base sembrada, en modo `extractivo`, en un proyecto de Compose aislado.
 - [x] `requerimientos/04-calidad/CAL-09-ci.md` queda en ✅ con la evidencia, también en el tablero.
 - [x] Si hizo falta cambiar `ci-standard`, **se para y se propone**: ese cambio va en otra sesión y otro repo.
@@ -184,6 +184,10 @@ clona solo el último commit). **Depende de:** SF-02.
 - [Run que frena](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219727730): `error dominio-puro: …/catalogo-tramites.ts → src/shared/infrastructure/db.ts`. `lint` falla y no
   corren `types`, `test`, `regression`, `build` ni `scan`. PR 4 cerrado y rama borrada.
 - `ci-standard` no cambió.
+- [Run de `main`](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51226335446), sobre `7285bf9`: los 10 jobs en verde, `publish` en 17 s. La imagen descargada
+  (`sha256:4cdd1bc3…`) da 200 en `/health` y en `/ready` (`baseDatos` y `pgvector` en ok) con la base sembrada, en modo `extractivo`, sin
+  variables `GEMINI_*` y en el proyecto de Compose `siembra-futuro-image-check`, que ya se borró. Esta casilla va en un PR aparte porque la
+  evidencia no existe antes de fusionar.
 
 **Depende de:** SF-03.
 
@@ -194,5 +198,7 @@ clona solo el último commit). **Depende de:** SF-02.
 - Resumen en el PR de SF-04: gates, tiempo por job, tests por suite, métricas publicadas y hallazgos.
 - Revisión previa a publicar: `--verificar` con 0 nombres; gitleaks sin hallazgos; títulos y cuerpos de PR y nombres de rama sin nombres. **Se
   para ahí:** Juan decide si pasa a público (D6).
+  - Hecha el 2026-12-22 sobre `7285bf9`: 0 nombres en 78 commits; gitleaks sin hallazgos en todo el historial; 0 nombres en títulos y cuerpos
+    de PR, ramas y logs de los cuatro runs de CI. Las 21 versiones de las capturas, revisadas a ojo, solo muestran alias de prueba.
 - No se escribe la tanda 02 sin hablarlo. Candidatas: `test:security` en un workflow aparte, circuit breaker (IMP-05 y CAL-08), límite de
   peticiones y demo pública en modo extractivo.

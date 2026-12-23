@@ -4,10 +4,10 @@
 
 Línea de tiempo de trámites, colegios y becas para padres en Colombia. Un motor determinista decide; la IA solo explica, con cita literal.
 
-`AGENTS.md` (importado arriba; llega con SF-01) es el manual del dominio y manda en capas, privacidad, specs y skills. Este archivo solo
+`AGENTS.md` (importado arriba) es el manual del dominio y manda en capas, privacidad, specs y skills. Este archivo solo
 agrega lo necesario para adoptar el estándar (`../CLAUDE.md` → `ci-standard/STANDARD.md`).
 
-**Estado:** tanda 01 en curso. Las historias y las decisiones D1–D7 están en `docs/historias/tanda-01.md`.
+**Estado:** tanda 01 cerrada; no hay tanda 02 escrita. Las historias y las decisiones D1–D7 están en `docs/historias/tanda-01.md`.
 
 ## Reglas
 
