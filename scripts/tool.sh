@@ -21,7 +21,8 @@ fi
 # shortcut: every change of the lockfile or the Dockerfile leaves an old volume behind; `docker volume prune -a` removes them.
 key=$(cd "$root" && cat package-lock.json Dockerfile | git hash-object --stdin | cut -c1-12)
 opts+=(-v "siembra-futuro-check-modules-$key:/repo/node_modules")
-# shellcheck disable=SC2016 -- expanded inside the container
+# Single quotes on purpose: expanded inside the container.
+# shellcheck disable=SC2016
 exec docker run "${opts[@]}" siembra-futuro-check:local sh -c '
   if env | grep -q "^GEMINI_"; then echo "tool.sh: a GEMINI_ variable reached the container" >&2; exit 1; fi
   exec "$@"' sh "$@"
