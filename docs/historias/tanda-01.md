@@ -166,16 +166,24 @@ clona solo el último commit). **Depende de:** SF-02.
 **Como** dueño del portafolio, **quiero** el mismo pipeline que los otros repos, **para** que la página lea sus métricas igual.
 
 **Criterios de aceptación**
-- [ ] `.github/workflows/ci.yml` corto (`STANDARD.md` §3): `infra.yml@v1`, `profile: service`, `junit-files` con los tres reportes de SF-03 y
+- [x] `.github/workflows/ci.yml` corto (`STANDARD.md` §3): `infra.yml@v1`, `profile: service`, `junit-files` con los tres reportes de SF-03 y
       `permissions: { contents: read, packages: write }`.
-- [ ] El run del PR pasa los gates 1–8 y `metrics`. El PR trae el enlace y el tiempo por job.
-- [ ] `portfolio-metrics` es válido y trae `image`, `evals`, `extra` y `quality.tests` = 299 (243 + 35 + 21), o el número real explicado.
-- [ ] El gate frena de verdad: en una rama desechable, un import prohibido de `infrastructure` en `domain` hace fallar `lint`. Se enlaza el run y
+- [x] El run del PR pasa los gates 1–8 y `metrics`. El PR trae el enlace y el tiempo por job.
+- [x] `portfolio-metrics` es válido y trae `image`, `evals`, `extra` y `quality.tests` = 299 (243 + 35 + 21), o el número real explicado.
+- [x] El gate frena de verdad: en una rama desechable, un import prohibido de `infrastructure` en `domain` hace fallar `lint`. Se enlaza el run y
       la rama se borra.
 - [ ] Tras fusionar, `publish` sube `ghcr.io/jdcarranzas/siembra-futuro` con tag por SHA. La imagen descargada responde 200 en
       `/api/v1/health` y en `/api/v1/ready` con la base sembrada, en modo `extractivo`, en un proyecto de Compose aislado.
-- [ ] `requerimientos/04-calidad/CAL-09-ci.md` queda en ✅ con la evidencia, también en el tablero.
-- [ ] Si hizo falta cambiar `ci-standard`, **se para y se propone**: ese cambio va en otra sesión y otro repo.
+- [x] `requerimientos/04-calidad/CAL-09-ci.md` queda en ✅ con la evidencia, también en el tablero.
+- [x] Si hizo falta cambiar `ci-standard`, **se para y se propone**: ese cambio va en otra sesión y otro repo.
+
+**Evidencia (2026-12-22):**
+- [Run del PR](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219672046), sobre `d14045f`: en verde en 19 min 34 s. Por job: hygiene 8 s, format 92 s, lint 115 s, types 95 s,
+  test 138 s, regression 450 s, build 149 s, scan 42 s, metrics 15 s. Cada job de código reconstruye la imagen de herramientas.
+- `portfolio-metrics`: `quality.tests` = 299, `image` de 71,3 MB, cuatro `evals` y `extra.line_coverage` = 0,9966.
+- [Run que frena](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219727730): `error dominio-puro: …/catalogo-tramites.ts → src/shared/infrastructure/db.ts`. `lint` falla y no
+  corren `types`, `test`, `regression`, `build` ni `scan`. PR 4 cerrado y rama borrada.
+- `ci-standard` no cambió.
 
 **Depende de:** SF-03.
 

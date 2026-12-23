@@ -1,5 +1,7 @@
 # Siembra Futuro
 
+[![ci](https://github.com/jdcarranzas/siembra-futuro/actions/workflows/ci.yml/badge.svg)](https://github.com/jdcarranzas/siembra-futuro/actions/workflows/ci.yml)
+
 > What your child needs, at the right time.
 
 ## What it is
@@ -85,7 +87,7 @@ no gate depends on them.
 
 ## Project status
 
-`v1.0.0` is the course delivery. The app works end to end; the repository is now adopting my
+`v1.0.0` is the course delivery. The app works end to end; the repository follows my
 [portfolio standard](https://github.com/jdcarranzas/ci-standard). What is missing:
 
 - **No circuit breaker.** ADR-006 decided on one, but it was not built (IMP-05 and CAL-08 are open). `BREAKER_TIMEOUT_MS` is read and nothing uses

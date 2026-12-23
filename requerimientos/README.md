@@ -98,7 +98,7 @@ Estados: ⬜ Pendiente · 🟡 En progreso · ✅ Hecho · ⛔ Bloqueado
 | [CAL-06](04-calidad/CAL-06-determinismo.md) | Prueba de determinismo (property-based) | MUST | 🟡 | — | IMP-03, IMP-04 |
 | [CAL-07](04-calidad/CAL-07-pruebas-carga.md) | Pruebas de carga con k6 | SHOULD | ⬜ | — | IMP-03, IMP-04 |
 | [CAL-08](04-calidad/CAL-08-degradacion.md) | Pruebas de degradación y tolerancia a fallos | SHOULD | ⬜ | — | IMP-05, IMP-06 |
-| [CAL-09](04-calidad/CAL-09-ci.md) | Integración continua en GitHub Actions | SHOULD | ⬜ | — | B-01, IMP-01 |
+| [CAL-09](04-calidad/CAL-09-ci.md) | Integración continua en GitHub Actions | SHOULD | ✅ | Juan | B-01, IMP-01 |
 
 ### 05-operacion — Operación
 
