@@ -18,9 +18,10 @@ if [ -n "${IMAGE:-}" ]; then
   exec docker run "${opts[@]}" "$IMAGE" "$@"
 fi
 # A new volume starts as a copy of the image's node_modules: Linux binaries, and the host's folder stays untouched.
+# One volume per user: Vite writes its cache there, and another user could not overwrite it.
 # shortcut: every change of the lockfile or the Dockerfile leaves an old volume behind; `docker volume prune -a` removes them.
 key=$(cd "$root" && cat package-lock.json Dockerfile | git hash-object --stdin | cut -c1-12)
-opts+=(-v "siembra-futuro-check-modules-$key:/repo/node_modules")
+opts+=(-v "siembra-futuro-check-modules-$(id -u)-$key:/repo/node_modules")
 # Single quotes on purpose: expanded inside the container.
 # shellcheck disable=SC2016
 exec docker run "${opts[@]}" siembra-futuro-check:local sh -c '
