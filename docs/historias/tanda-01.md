@@ -1,0 +1,162 @@
+# Tanda 01 · Siembra Futuro adopta el estándar (perfil service)
+
+**Estado:** aprobada (2026-12-22), sin empezar.
+
+**Objetivo de la tanda:** al cerrarla existe `jdcarranzas/siembra-futuro`, con el historial del proyecto sin nombres de terceros, README en
+inglés, `just check`, y el `ci.yml` corto que llama a `infra.yml@v1` con `profile: service`, pasa los 10 gates, publica la imagen en GHCR y
+genera un `portfolio-metrics.json` válido. La aplicación no cambia de comportamiento.
+
+Orden obligatorio: SF-01 → SF-02 → SF-03 → SF-04.
+
+## Línea base
+
+Medida el 2026-12-22 sobre `8cfe2be` (rama `entregable-3` del original), en Linux con Node 22.24. El proyecto pide Node ≥ 24.
+
+| Chequeo | Resultado |
+|---|---|
+| `typecheck`, `lint`, `lint:arch`, `openapi:check`, `skills:check`, `ui:audit` | en verde; 0 violaciones en 101 módulos |
+| Tests unitarios | 243 en 29 archivos; mínimo de 80 % por archivo |
+| Mutación (`evals:mutacion`) | 36 de 36, en unos 75 s |
+| `prettier --check .` | 41 archivos por formatear; 17 si se excluyen Markdown y evidencia de `evals/` |
+| gitleaks 8.30.1 en todo el historial | sin hallazgos |
+| `npm audit` | 6 avisos moderados, 0 altos y 0 críticos |
+| Archivos > 5 MB | 0 |
+| **Sin medir** (no había Docker) | integración (35 según el README), BDD (21 escenarios), imagen y Trivy |
+
+Ya existen: `/api/v1/health`, `/api/v1/ready`, OpenAPI generado, ADR-001 a ADR-009, Dockerfile multi-stage con usuario no root.
+
+## Decisiones (2026-12-22)
+
+- **D1 · Repo nuevo, historial reescrito.** Se conservan los 55 commits con sus fechas, y a quién pertenece cada uno, sin nombres. Un repo sin
+  historial rompería las evals, que parten de un commit del propio repo (`commitBase` del golden dataset).
+- **D2 · Sin nombres de terceros (decidido por Juan).** Son *Compañero 1* y *Compañero 2*, también como autores de sus commits. No se
+  enlaza el repo original.
+- **D3 · `infra.yml`, no `node.yml` (decidido por Juan).** Los gates de código son recetas del `justfile`; `ci-standard` no cambia. Costo:
+  la cobertura va en `extra`, porque `infra.yml` no llena `quality.coverage`.
+- **D4 · Fuera de todo el historial:** los PDF (portadas con nombres y el enunciado del curso) y los guiones personales de la sustentación. El
+  informe queda en Markdown.
+- **D5 · Sin `LICENSE`.** No se puede licenciar código de otros sin su acuerdo; el README lo dice.
+- **D6 · El repo nace privado.** Pasarlo a público, y con él la imagen de GHCR, lo decide y lo hace Juan al cerrar la tanda.
+- **D7 · npm y nombres en español se quedan.** Cambiar a pnpm o traducir identificadores no aporta a esta tanda.
+
+---
+
+## SF-01 · Repo propio con el historial limpio
+
+**Como** dueño del portafolio, **quiero** un repo mío que conserve la historia del proyecto sin exponer a nadie, **para** mostrar cómo se
+construyó.
+
+**Criterios de aceptación**
+- [ ] `uv run --no-project .privado/reescribir_historial.py` termina con `0 nombres, correos o cuentas de terceros en 55 commits` e
+      `Importados 55 de 55 commits`. El guion ya se probó en una copia. Si falla, **se para y se reporta**; no se importa a mano.
+- [ ] `git log --format='%an' | sort | uniq -c` da 30 commits de `jdcarranzas`, 15 de Compañero 1 y 10 de Compañero 2.
+- [ ] `git status --ignored` muestra `.privado/` como ignorada **antes** del primer commit. Se ignora por `.git/info/exclude`: así ni siquiera
+      `.gitignore` la nombra.
+- [ ] El guion deja sin commit los hashes citados, actualizados al historial nuevo (11 archivos). Van en un commit propio:
+      `docs: update cited commit hashes after the history rewrite`.
+- [ ] Después, otro commit con `CLAUDE.md` y `docs/historias/`.
+- [ ] `docs/PROCEDENCIA.md`: de dónde sale (rama y commit `8cfe2be`), qué se quitó (D4), qué se reemplazó y que los hashes cambiaron. Sin
+      nombres, cuentas ni enlace al original.
+- [ ] `npm ci`, `npm test` y `npm run evals:mutacion` dan 243 y 36 de 36, como en la línea base.
+- [ ] `npm run evals:determinista -- --casos C-01,C-08,C-12,C-22` da FAIL, PASS, PASS y PASS, igual que el reporte versionado: prueba que
+      `commitBase` apunta bien.
+- [ ] Repo **privado** `jdcarranzas/siembra-futuro` creado con `gh`; se sube `main` y el tag `v1.0.0`, después de `--verificar`.
+
+**Fuera de alcance:** cambiar código, borrar o mover el original. **Depende de:** —.
+
+---
+
+## SF-02 · Higiene, formato y README en inglés
+
+**Como** visitante, **quiero** entender en un minuto qué es, quién hizo qué y cómo correrlo, **para** confiar en lo que veo.
+
+**Criterios de aceptación**
+- [ ] `README.md` en inglés con las secciones **What it is · Why · How to run · How it's tested · Project status**; pasa
+      `check_readme.py` de `ci-standard`. El actual se conserva en `docs/README.es.md` con sus enlaces corregidos.
+- [ ] Sección *My role*: proyecto de curso de tres personas. Juan: arquitectura (ADR-003 a ADR-009 y C4), núcleo determinista, capa RAG,
+      skills de seguridad y de calidad de pruebas, y mutación. Lo que lideró cada compañero se dice sin nombrarlo.
+- [ ] El README cuenta de frente: el código se generó con IA bajo specs y revisión humana, con enlace a `skills/revision-humana.md`; y el juez
+      LLM tuvo kappa 0 frente a un solo calificador, así que **no está validado**.
+- [ ] *Project status* dice lo que falta: **no hay circuit breaker** (IMP-05 y CAL-08 siguen pendientes; `BREAKER_TIMEOUT_MS` se lee pero
+      nadie lo usa), no hay límite de peticiones y los datos educativos cubren tres municipios. Lo que sí hay es degradación a la cita oficial
+      cuando Gemini falla.
+- [ ] Nada fuera de `docs/PROCEDENCIA.md` presenta el circuit breaker como implementado (README, diagramas y ADR-006 se revisan; un ADR
+      aceptado no se reescribe, se le agrega una nota).
+- [ ] Enlaces relativos: 0 rotos. Hoy varios apuntan a los PDF y guiones que ya no están (D4). `.gitignore` excluye los PDF generados.
+- [ ] `.prettierignore` agrega Markdown y la evidencia de `evals/` (`reportes/`, `casos/`, `calibracion/`, `golden-dataset.json`): reformatear
+      evidencia no aporta y ensucia la comparación.
+- [ ] `prettier --write` en **un solo commit mecánico**, con su SHA en `.git-blame-ignore-revs`. Después, 243 tests y 36 de 36 mutantes: las
+      mutaciones buscan texto exacto en `src/`, así que un cambio de formato puede romperlas.
+- [ ] El PR se fusiona **sin squash**, para que el SHA del commit de formato siga existiendo.
+
+**Fuera de alcance:** traducir `docs/`, corregir los avisos de `npm audit`, implementar el circuit breaker. **Depende de:** SF-01.
+
+---
+
+## SF-03 · `justfile`, imágenes fijas y pruebas contra PostgreSQL
+
+**Como** desarrollador, **quiero** un comando que corra lo mismo que el CI, **para** saber antes del push si algo se rompe.
+
+**Criterios de aceptación**
+- [ ] `just check` = `hygiene format lint types test regression`, igual en Windows (Git Bash) y Linux. Solo pide `bash`, `git`, `docker` y
+      `just`: Node corre en un contenedor, porque `infra.yml` no instala Node y el proyecto exige ≥ 24.
+- [ ] Imagen de herramientas propia (Node 24 con git, que la mutación necesita). `node_modules` en un volumen con nombre: los binarios de Windows
+      no sirven en Linux y no se toca la carpeta del host.
+- [ ] Node 24 y `pgvector/pgvector:pg16` fijados por **digest** en Dockerfile, Compose e imagen de herramientas; una versión se escribe en un
+      solo lugar o un chequeo falla si difieren.
+- [ ] Recetas:
+
+      | Receta | Corre |
+      |---|---|
+      | `hygiene` | gitleaks en todo el historial y los scripts de `ci-standard@v1` |
+      | `format` | `prettier --check .` |
+      | `lint` | ESLint, `lint:arch`, `openapi:check`, `ui:audit` y `skills:sync` seguido de `skills:check` (las copias no se versionan) |
+      | `types` | `typecheck` (genera antes los tipos de Next.js si hacen falta en un clon limpio) |
+      | `test` | unitarias con cobertura, integración y BDD; un JUnit por suite en `reports/` |
+      | `regression` | mutación y `metrics.extra.json` |
+
+- [ ] PostgreSQL de pruebas en un proyecto de Compose propio (`-p siembra-futuro-check`), con volumen propio, sin puerto en el host, y apagado
+      siempre, falle o no. Se comprueba que un `siembra-futuro` ya levantado en la misma máquina no cambia.
+- [ ] `test` da 243 unitarias, 35 de integración y 21 escenarios. Si integración o BDD difieren de lo que dice el README, se diagnostica y se
+      reporta; no se ajusta la prueba.
+- [ ] `metrics.extra.json` (ignorado por git), solo con `evals` y `extra`:
+  - de este run: tasa de mutación y cobertura de líneas (0 a 1). La cobertura se mide dentro de `regression`: en CI los jobs no comparten disco;
+  - de reportes versionados, con `dataset` que diga que son una corrida manual y su fecha: grader determinista y kappa del juez;
+  - lo que falte se omite, nunca se escribe como 0.
+- [ ] `just check` no deja archivos versionados modificados. Hoy `evals:mutacion` reescribe `evals/reportes/mutacion-repo.json`.
+- [ ] Ninguna variable `GEMINI_*` llega a los contenedores, y se verifica en la receta.
+- [ ] Imagen de la app: `docker build` sin argumentos da la etapa `runner`; Trivy local con 0 críticas corregibles, o el PR las lista con su
+      plan. Una excepción en `.trivyignore` lleva `exp:AAAA-MM-DD` y la aprueba Juan.
+
+**Fuera de alcance:** `test:security` y `test:load` (necesitan la app levantada), `evals:determinista` completo (necesita el historial, y el CI
+clona solo el último commit). **Depende de:** SF-02.
+
+---
+
+## SF-04 · CI con `ci-standard@v1`
+
+**Como** dueño del portafolio, **quiero** el mismo pipeline que los otros repos, **para** que la página lea sus métricas igual.
+
+**Criterios de aceptación**
+- [ ] `.github/workflows/ci.yml` corto (`STANDARD.md` §3): `infra.yml@v1`, `profile: service`, `junit-files` con los tres reportes de SF-03 y
+      `permissions: { contents: read, packages: write }`.
+- [ ] El run del PR pasa los gates 1–8 y `metrics`. El PR trae el enlace y el tiempo por job.
+- [ ] `portfolio-metrics` es válido y trae `image`, `evals`, `extra` y `quality.tests` = 299 (243 + 35 + 21), o el número real explicado.
+- [ ] El gate frena de verdad: en una rama desechable, un import prohibido de `infrastructure` en `domain` hace fallar `lint`. Se enlaza el run y
+      la rama se borra.
+- [ ] Tras fusionar, `publish` sube `ghcr.io/jdcarranzas/siembra-futuro` con tag por SHA. La imagen descargada responde 200 en
+      `/api/v1/health` y en `/api/v1/ready` con la base sembrada, en modo `extractivo`, en un proyecto de Compose aislado.
+- [ ] `requerimientos/04-calidad/CAL-09-ci.md` queda en ✅ con la evidencia, también en el tablero.
+- [ ] Si hizo falta cambiar `ci-standard`, **se para y se propone**: ese cambio va en otra sesión y otro repo.
+
+**Depende de:** SF-03.
+
+---
+
+## Al cerrar la tanda
+
+- Resumen en el PR de SF-04: gates, tiempo por job, tests por suite, métricas publicadas y hallazgos.
+- Revisión previa a publicar: `--verificar` con 0 nombres; gitleaks sin hallazgos; títulos y cuerpos de PR y nombres de rama sin nombres. **Se
+  para ahí:** Juan decide si pasa a público (D6).
+- No se escribe la tanda 02 sin hablarlo. Candidatas: `test:security` en un workflow aparte, circuit breaker (IMP-05 y CAL-08), límite de
+  peticiones y demo pública en modo extractivo.
