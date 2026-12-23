@@ -5,3 +5,8 @@ drizzle
 package-lock.json
 docs
 requerimientos
+*.md
+evals/reportes
+evals/casos
+evals/calibracion
+evals/golden-dataset.json
