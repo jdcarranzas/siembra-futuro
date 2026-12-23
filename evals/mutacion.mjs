@@ -3,14 +3,22 @@
 /**
  * Prueba de mutación de las pruebas unitarias del repositorio (skill `test-quality-eval`, E3-11).
  *
- *   npm run evals:mutacion
+ *   npm run evals:mutacion                        # actualiza evals/reportes/mutacion-repo.json
+ *   npm run evals:mutacion -- --salida ruta.json  # lo escribe en otro archivo (just regression)
  *
  * Rompe una regla a la vez en una copia aislada del último commit y ejecuta `npm test`. Un mutante que
  * sobrevive es una regla que ninguna prueba unitaria protege, aunque la cobertura diga lo contrario.
  * Usa las mutaciones del Golden Dataset (T-10 a T-13) y las críticas de seguridad y negocio de abajo.
  */
 import path from 'node:path';
-import { cargarDataset, ejecutar, escribirJson, porcentaje, REPORTES } from './lib/comun.mjs';
+import {
+  cargarDataset,
+  ejecutar,
+  escribirJson,
+  leerArgumentos,
+  porcentaje,
+  REPORTES,
+} from './lib/comun.mjs';
 import { aplicarEdicion, crearSandbox, eliminarSandbox } from './lib/sandbox.mjs';
 
 const GRATUIDAD = 'src/modules/oferta-educativa/domain/gratuidad.ts';
@@ -141,7 +149,7 @@ try {
     detectadas,
     tasa: porcentaje(detectadas, resultados.length),
   };
-  escribirJson(path.join(REPORTES, 'mutacion-repo.json'), {
+  escribirJson(leerArgumentos().salida ?? path.join(REPORTES, 'mutacion-repo.json'), {
     fecha: new Date().toISOString(),
     commit: commit.trim(),
     resumen,
