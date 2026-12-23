@@ -20,5 +20,5 @@ Pipeline en cada push a `entregable-2`. Se cumplió después de la entrega (SF-0
 
 ## Evidencia
 - Prompt / herramienta IA: Claude Code (Claude Opus 5.6), historia SF-04 de `docs/historias/tanda-01.md`. El workflow llama a `infra.yml@v1` de `ci-standard`; `typecheck` es el job `types`, `lint:arch` corre en `lint`, y unitarias, integración y BDD en `test`.
-- Revisión humana: pendiente de Juan.
+- Revisión humana: Juan David Carranza, 2026-12-22. Revisó el PR 3, el run en verde y el run que frena.
 - Commits / PR: [PR 3](https://github.com/jdcarranzas/siembra-futuro/pull/3). [Run en verde](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219672046): 299 pruebas (243 + 35 + 21). [Run que frena](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51219727730): un import de `infrastructure` en `domain` hace fallar `lint`.

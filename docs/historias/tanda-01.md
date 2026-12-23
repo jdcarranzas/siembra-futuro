@@ -1,6 +1,6 @@
 # Tanda 01 · Siembra Futuro adopta el estándar (perfil service)
 
-**Estado:** SF-01 a SF-04 cerradas (2026-12-22); SF-05, agregada después, en revisión. El repo sigue privado: pasarlo a público lo decide Juan (D6).
+**Estado:** SF-01 a SF-05 cerradas. El repo es público desde el 2026-12-22 (D6).
 
 **Objetivo de la tanda:** al cerrarla existe `jdcarranzas/siembra-futuro`, con el historial del proyecto sin nombres de terceros, README en
 inglés, `just check`, y el `ci.yml` corto que llama a `infra.yml@v1` con `profile: service`, pasa los 10 gates, publica la imagen en GHCR y
