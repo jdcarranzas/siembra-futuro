@@ -1,6 +1,6 @@
 # Tanda 01 · Siembra Futuro adopta el estándar (perfil service)
 
-**Estado:** cerrada (2026-12-22). El repo sigue privado: pasarlo a público lo decide Juan (D6).
+**Estado:** SF-01 a SF-04 cerradas (2026-12-22); SF-05, agregada después, en revisión. El repo sigue privado: pasarlo a público lo decide Juan (D6).
 
 **Objetivo de la tanda:** al cerrarla existe `jdcarranzas/siembra-futuro`, con el historial del proyecto sin nombres de terceros, README en
 inglés, `just check`, y el `ci.yml` corto que llama a `infra.yml@v1` con `profile: service`, pasa los 10 gates, publica la imagen en GHCR y
@@ -190,6 +190,37 @@ clona solo el último commit). **Depende de:** SF-02.
   evidencia no existe antes de fusionar.
 
 **Depende de:** SF-03.
+
+---
+
+## SF-05 · Imagen final sin npm
+
+**Como** responsable de la imagen, **quiero** quitar de la etapa `runner` lo que la app no usa, **para** no publicar vulnerabilidades ajenas.
+
+**Criterios de aceptación**
+- [x] La etapa `runner` no tiene `npm`, `npx` ni `corepack`; la app arranca con `node server.js`.
+- [x] Trivy antes y después, con 0 críticas.
+- [x] `/api/v1/health` y `/api/v1/ready` dan 200 con la imagen nueva, en un proyecto de Compose aislado.
+- [x] `just check` en verde.
+- [x] CI en verde.
+
+**Evidencia (2026-12-22, Windows 11 con Docker Desktop):**
+- Trivy 0.70.0, vulnerabilidades corregibles de la imagen final:
+
+  | | Críticas | Altas | Medias | Bajas |
+  |---|---|---|---|---|
+  | Antes | 0 | 25 | 12 | 3 |
+  | Después | 0 | 3 | 6 | 3 |
+
+  Salen las 22 altas de `tar`, que venía dentro de npm. Las 12 que quedan son de busybox (`busybox`, `busybox-binsh` y `ssl_client`), de la
+  imagen base.
+- Proyecto `siembra-futuro-sf05`, con la base sembrada y en modo `extractivo`: `/health` 200 y `/ready` 200 (`baseDatos` y `pgvector` en ok).
+  El proyecto ya se borró.
+- `just check`: exit 0 en 144 s; 243 + 35 + 21 pruebas y 36/36 mutantes.
+- CI: [run del PR 6](https://github.com/jdcarranzas/siembra-futuro/actions/runs/51240861479) en verde, con `scan` incluido; `publish` solo corre en `main`.
+- El tamaño no baja (296,7 MB sin comprimir): los archivos se borran en una capa nueva y siguen en la capa de la imagen base.
+
+**Fuera de alcance:** yarn, que también viene en la imagen base y sigue ahí (Trivy no le reporta nada), y busybox. **Depende de:** SF-04.
 
 ---
 
