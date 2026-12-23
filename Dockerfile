@@ -35,6 +35,9 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
+# La app arranca con `node server.js`: npm, npx y corepack solo suman vulnerabilidades.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 RUN addgroup -S siembra && adduser -S siembra -G siembra
 COPY --from=builder --chown=siembra:siembra /app/.next/standalone ./
 COPY --from=builder --chown=siembra:siembra /app/.next/static ./.next/static
