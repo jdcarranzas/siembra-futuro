@@ -24,4 +24,4 @@ Skill que sincroniza esquemas `zod`, OpenAPI, Route Handlers, pruebas y RTM. Esp
 ## Evidencia
 - Prompt / herramienta IA: OpenCode (DeepSeek V4.1 Flash Free), bitácora fila 12; validación con violaciones sembradas en Claude Code (Opus 5.5), bitácora fila 17
 - Revisión humana: `skills/revision-humana.md` filas 17, 18 y 23
-- Commits / PR: `5688070`, `f85cdd9`
+- Commits / PR: `eb1ecdf`, `4d1cc9b`

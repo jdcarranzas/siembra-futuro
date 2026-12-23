@@ -24,4 +24,4 @@ Skill que audita capas, fronteras entre módulos, guardia determinista y PII. Es
 ## Evidencia
 - Prompt / herramienta IA: OpenCode (DeepSeek V4.1 Flash Free), bitácora fila 12; validación con violaciones sembradas en Claude Code (Opus 5.5)
 - Revisión humana: `skills/revision-humana.md` filas 17, 18 y 19
-- Commits / PR: `5688070`
+- Commits / PR: `eb1ecdf`

@@ -5,7 +5,7 @@
   "estadoRevision": "VALIDADO",
   "validadoPor": "Compañero 2",
   "fechaValidacion": "2026-12-12",
-  "commitBase": "f58a259",
+  "commitBase": "03979c9",
   "descripcion": "20 tareas de desarrollo y mantenimiento sobre el propio sistema. La IA que resuelve la tarea recibe solo `instruccion`, `criterios` y `archivosPermitidos`; las pruebas de aceptación, las mutaciones y la preparación no se le muestran.",
   "tareas": [
     {

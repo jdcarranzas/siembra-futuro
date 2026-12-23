@@ -26,4 +26,4 @@ El enunciado exige un repositorio **público** con una rama llamada **exactament
 ## Evidencia
 - Prompt / herramienta IA: Claude Code — renombrar rama y publicar (2026-12-05)
 - Revisión humana:
-- Commits / PR: `ccb565c` en https://github.com/jdcarranzas/siembra-futuro/tree/entregable-2 (repo público: HTTP 200 sin sesión)
+- Commits / PR: `0d973a6` en https://github.com/jdcarranzas/siembra-futuro/tree/entregable-2 (repo público: HTTP 200 sin sesión)
